@@ -7,6 +7,7 @@ No build step and no dependencies. Pushing to `main` updates the site.
 - `index.html`: the page, its text and styles
 - `swarm.js`: the particles (WebGL2, simulated on the graphics chip) and the clips
 - `media/`: one `.mp4` and one `.webp` poster per game. Replace a file, keep its name, and the page picks it up
+- `media/robot.bin`: Cogfall's real robot, exported from the game's model
 
 To add a game, copy a `<section class="game">`, draw its object in `draw` inside `swarm.js`, and add its clip.
 

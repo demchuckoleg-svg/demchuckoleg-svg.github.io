@@ -15,7 +15,7 @@ const games = $('.game').map(el => {
 <button type="button" aria-label="Pause clip"><svg class="pa" viewBox="0 0 18 18"><path d="M4 2h4v14H4zM10 2h4v14h-4z"/></svg><svg class="pl" viewBox="0 0 18 18"><path d="M4 1l12 8-12 8z"/></svg></button>`
   el.querySelector('.stage').append(box)
   const video = box.firstElementChild, button = box.lastElementChild
-  const g = { el, box, video, shape, clip, poster: new Image(), stopped: calm, seen: 0, latched: false }
+  const g = { el, box, video, shape, clip, poster: new Image(), stopped: calm, latched: false }
   g.poster.src = video.poster
   const label = () => { box.classList.toggle('off', g.stopped); button.setAttribute('aria-label', g.stopped ? 'Play clip' : 'Pause clip') }
   button.onclick = () => { g.stopped = !g.stopped; label(); g.stopped ? video.pause() : video.play().catch(() => {}) }
@@ -37,7 +37,7 @@ function whereAmI() {
   if (now === part) return
   part = now
   root.style.setProperty('--bg', now.dataset.bg); root.style.setProperty('--ink', now.dataset.ink); meta.content = now.dataset.bg
-  games.forEach(g => { if (g.el !== now) { g.seen = 0; g.latched = false } })
+  games.forEach(g => { if (g.el !== now) g.latched = false })
 }
 
 // ---------- drawing the objects ----------
@@ -66,7 +66,7 @@ function puff(round, paint) {
 }
 const ball = (() => {
   const mk = (x, y, r, c) => () => {
-    const v = 1 - 2 * R(), q = Math.sqrt(1 - v * v), a = R() * T, nx = q * Math.cos(a), nz = q * Math.sin(a)
+    const v = 1 - 2 * R(), q = Math.sqrt(1 - v * v), a = R() < .08 ? -R() * Math.PI : R() * Math.PI, nx = q * Math.cos(a), nz = q * Math.sin(a)
     const lit = Math.max(0, nx * -.5 + v * .62 + nz * .6), s = .34 + .8 * lit, w = Math.pow(lit, 18) * .8
     return [x + nx * r, y + v * r, nz * r, Math.min(1, c[0] * s + w), Math.min(1, c[1] * s + w), Math.min(1, c[2] * s + w)]
   }
@@ -86,15 +86,7 @@ const draw = {
     line('#5f86d8', 2.5, 'M80 118L168 32'); line('#ffc94a', 13, 'M52 98L102 148'); dot('#ff5d6e', 76, 122, 8)
     line('#b4503a', 12, 'M70 130L38 162'); line('#ffc94a', 3, 'M64 128L72 138M54 138L62 148M44 148L52 158'); dot('#ffc94a', 29, 171, 11)
   }),
-  robot: puff(13, (fill, line, dot) => {
-    line('#5a6a86', 6, 'M100 40V20'); dot('#2fd0ee', 100, 15, 9)
-    line('#5a6a86', 14, 'M50 104L26 130L32 158M150 104L174 130L168 158'); dot('#33415c', 33, 162, 11); dot('#33415c', 167, 162, 11)
-    line('#33415c', 17, 'M81 156V178M119 156V178'); line('#e2452f', 15, 'M74 184H86M114 184H126')
-    fill('#e2452f', 'M58 96H142L133 154H67Z'); fill('#e2452f', 'M62 34H138Q148 34 148 44V82Q148 92 138 92H62Q52 92 52 82V44Q52 34 62 34Z')
-    fill('#1c2436', 'M66 46H134Q138 46 138 50V76Q138 80 134 80H66Q62 80 62 76V50Q62 46 66 46Z')
-    dot('#5cf0ff', 82, 63, 10); dot('#5cf0ff', 118, 63, 10); dot('#ffd05c', 100, 124, 15); dot('#1c2436', 100, 124, 7)
-    ;[[62, 103], [138, 103], [70, 147], [130, 147]].forEach(([x, y]) => dot('#ffd05c', x, y, 3.4))
-  }),
+  robot: ball,
   cat: puff(26, (fill, line, dot) => {
     fill('#ff9a3d', 'M42 18L80 48Q100 42 120 48L158 18L168 98Q166 164 100 166Q34 164 32 98Z')
     fill('#ff7f9f', 'M52 40L70 57L53 72ZM148 40L130 57L147 72Z'); line('#c9611c', 7, 'M100 47V70M84 50V65M116 50V65M40 112L56 114M40 126L56 124M160 112L144 114M160 126L144 124')
@@ -105,6 +97,23 @@ const draw = {
   }),
   orbs: ball,
 }
+// Cogfall's real robot, exported from the game: corners as int16 xyz, then baked colours,
+// then how much of each triangle shows from the front, so few dots are wasted on his back.
+const robot = fetch('media/robot.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(buf => {
+  const n = buf.byteLength * 3 / 28, p = new Int16Array(buf, 0, n * 3), c = new Uint8Array(buf, n * 6, n * 3), shows = new Uint8Array(buf, n * 9), sum = new Float32Array(n / 3)
+  let total = 0
+  for (let t = 0; t < sum.length; t++) {
+    const o = t * 9, e = [0, 1, 2].map(k => (p[o + 3 + k] - p[o + k]) / 16383), f = [0, 1, 2].map(k => (p[o + 6 + k] - p[o + k]) / 16383)
+    sum[t] = total += shows[t] * Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0])
+  }
+  draw.robot = () => {
+    const want = R() * total; let lo = 0, hi = sum.length - 1
+    while (lo < hi) { const m = lo + hi >> 1; sum[m] < want ? lo = m + 1 : hi = m }
+    let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v }
+    const o = lo * 9, at = (a, k) => a[o + k] * (1 - u - v) + a[o + 3 + k] * u + a[o + 6 + k] * v, grit = .94 + R() * .12
+    return [at(p, 0) / 16383.5, at(p, 1) / 16383.5, at(p, 2) / 16383.5, ...[0, 1, 2].map(k => Math.min(1, at(c, k) / 255 * grit))]
+  }
+}).catch(() => {})
 const ORDER = ['cupcake', 'orbs', 'sword', 'robot', 'cat']
 
 // ---------- shaders ----------
@@ -121,8 +130,8 @@ vec3 ground(vec4 b){float row=floor(b.y*56.)/56.,d=pow(row,.62);float x=(b.x*2.-
  float y=mix(-1.06,-.5,d)+(.075*sin(q*1.9+time*.45+row*7.)+.05*sin(q*3.7-time*.62+row*15.)+.02*sin(q*9.+time))*(1.05-d*.8);return vec3(x,y,-.9);}
 vec3 place(float m,sampler2D t,vec4 r,vec4 c[5],vec4 b,ivec2 at){
  if(m<.5){vec4 o=texelFetch(t,at,0);int i=int(o.w+.5);vec3 s=pose[i],p=o.xyz;float k=cos(s.x),n=sin(s.x);p=vec3(p.x*k+p.z*n,p.y,p.z*k-p.x*n);
-  k=cos(s.y);n=sin(s.y);p=vec3(p.x*k-p.y*n,p.x*n+p.y*k,p.z);vec4 q=c[i];p=p*q.z+vec3(q.x,q.y+s.z*q.z,0);
-  if(b.w>1.5){vec3 f=flow(p*1.6+b.z*5.,time*.35);p+=f*q.z*(.05+.3*b.z*b.z);}return p;}
+  k=cos(s.y);n=sin(s.y);p=vec3(p.x*k-p.y*n,p.x*n+p.y*k,p.z);vec4 q=c[i];k=cos(q.w);n=sin(q.w);p=vec3(p.x,p.y*k-p.z*n,p.y*n+p.z*k);p=p*q.z+vec3(q.x,q.y+s.z*q.z,0);
+  if(b.w>1.5){vec3 f=flow(p*1.6+b.z*5.,time*.35);p+=f*q.z*(.05+.3*b.z*b.z);p.z-=1.4;}return p;}
  if(b.w>1.5){float u=fract(b.x+time*.012*(b.z>.5?1.:-1.))*(r.z+r.w)*2.;vec2 h=r.zw,p=u<h.x?vec2(-h.x+2.*u,h.y):u<h.x+h.y?vec2(h.x,h.y-2.*(u-h.x)):u<2.*h.x+h.y?vec2(h.x-2.*(u-h.x-h.y),-h.y):vec2(-h.x,-h.y+2.*(u-2.*h.x-h.y));
   vec3 f=flow(vec3(p*1.7,b.z*3.),time*.5);return vec3(r.xy+p*(1.+.02*b.y)+f.xy*(.012+.07*b.y*b.y),.1);}
  return vec3(r.x+(b.x*2.-1.)*r.z,r.y+(b.y*2.-1.)*r.w,0);}
@@ -160,7 +169,7 @@ precision mediump float;in vec4 col;out vec4 o;void main(){vec2 d=gl_PointCoord-
 const cv = document.getElementById('swarm')
 const gl = cv.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })
 const full = gl && gl.getExtension('EXT_color_buffer_float'), half = gl && !full && gl.getExtension('EXT_color_buffer_half_float')
-if (!full && !half) { root.classList.add('plain'); const tick = () => { whereAmI(); requestAnimationFrame(tick) }; tick() } else start()
+if (!full && !half) { root.classList.add('plain'); const tick = () => { whereAmI(); requestAnimationFrame(tick) }; tick() } else robot.then(start)
 
 function start() {
   const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches
@@ -222,26 +231,27 @@ function start() {
   // ---------- scenes ----------
   const rectOf = e => { const r = e.getBoundingClientRect(); return [wx(r.left + r.width / 2), wy(r.top + r.height / 2), r.width / H, r.height / H] }
   const scene = (key, shape, g) => ({ key, shape, g, film: !!g && key.startsWith('film') })
+  const TILT = .3 // the robot is seen a little from above, like in the game
   const locate = s => {
     const c = Array(20).fill(0)
     if (s.shape === 'shelf') names.forEach((a, i) => {
       const r = a.getBoundingClientRect(), b = a.firstElementChild.getBoundingClientRect(), h = b.top - r.top
       const k = Math.min(r.width * (W > 800 ? .61 : .66), h * .5) / H * 2 * (W > 800 ? 1 : .94)
-      c.splice(i * 4, 4, wx(r.left + r.width / 2), wy(b.top - 8) + k * 1.02, k, 0)
+      c.splice(i * 4, 4, wx(r.left + r.width / 2), wy(b.top - 8) + k * (i === 3 ? 1.2 : 1.02), k, i === 3 ? TILT : 0)
     })
-    else if (s.g) { const r = rectOf(s.g.box), k = Math.min(r[2] * .98, r[3] * 1.32, .84); c.splice(0, 4, r[0], Math.max(-.4, Math.min(.5, r[1] + (W > 800 ? .06 : 0))), k, 0) }
+    else if (s.g) { const r = rectOf(s.g.box), k = Math.min(r[2] * .98, r[3] * 1.32, .84); c.splice(0, 4, r[0], Math.max(-.4, Math.min(.5, r[1] + (W > 800 ? .06 : 0))), k, s.shape === 'robot' ? TILT : 0) }
     else { const k = Math.min(asp * .42, .62); c.splice(0, 4, W > 800 ? asp * .45 : 0, W > 800 ? .1 : .35, k, 0) }
     return c
   }
   let A = scene('shelf', 'shelf'), B = A, since = calm ? 9 : .0, snap = 1, filmOf = null
   const cut = s => { if (s.key === B.key) return; A = B; B = s; since = 0; if (calm) { since = 9; snap = 1 } }
-  const choose = (now, dt) => {
+  const choose = now => {
     if (summon > now) return scene('cat!', 'cat')
     const g = games.find(g => g.el === part)
     if (!g) return part && part.dataset.shape ? scene('end', part.dataset.shape) : scene('shelf', 'shelf')
-    g.seen += dt
     const r = g.el.getBoundingClientRect(), p = -r.top / Math.max(1, r.height - innerHeight)
-    if (calm || g.seen > 2.3 || p > .3) g.latched = true
+    // Only scrolling turns the object into the clip, and scrolling back brings the object back.
+    g.latched = p > (g.latched ? .1 : .2)
     return g.latched ? scene('film ' + g.clip, g.shape, g) : scene(g.shape, g.shape, g)
   }
 
@@ -255,7 +265,7 @@ function start() {
     const dt = Math.min(Math.max(real, .001), 1 / 30); clock += calm ? 0 : dt; since += dt
     // Too slow for this device: halve the swarm rather than stutter.
     if (real < .2) { slow += real; if (++frames === 50) { if (slow / 50 > .024 && live > side / 8 && !window.__full) live >>= 1; slow = frames = 0 } }
-    whereAmI(); cut(choose(now, dt))
+    whereAmI(); cut(choose(now))
     const g = B.film && B.g, ready = g && since > 1.25
     for (const x of games) x.box.classList.toggle('on', x === g && !!ready)
     hide += ((g && since > 1.75 ? 1 : 0) - hide) * (g && since > 1.75 ? .12 : 1)
@@ -292,7 +302,7 @@ function start() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL)
     bind(dots, [['base', baseTex], ['tA', sA.p], ['tB', sB.p], ['pos', to.t[0]], ['vel', to.t[1]], ['kA', sA.c], ['kB', sB.c], ['film', film]]); shared(dots)
     const n = side * live, body = n * .73
-    const k = cB[2] * H / 2 * D, objDot = Math.sqrt(k * k * 1.7 * (B.shape === 'shelf' ? 5 : 1) / body) * (B.shape === 'shelf' ? 2.6 : 2.1)
+    const k = cB[2] * H / 2 * D, objDot = Math.sqrt(k * k * 1.7 * (B.shape === 'shelf' ? 5 : 1) / body) * (B.shape === 'shelf' ? 2.6 : B.shape === 'robot' ? 2.5 : 2.1)
     const F = B.film ? rB : A.film ? rA : [0, 0, .5, .5], filmDot = Math.sqrt(F[2] * F[3] * H * H * D * D / body) * 1.55
     let crop = [0, 0, 1, 1]
     if (filmOf) { const natural = (filmOf.poster.naturalWidth || 16) / (filmOf.poster.naturalHeight || 9), shown = F[2] / F[3]; crop = shown < natural ? [(1 - shown / natural) / 2, 0, shown / natural, 1] : [0, (1 - natural / shown) / 2, 1, natural / shown] }
