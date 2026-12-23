@@ -1,253 +1,123 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Small games about cupcakes, robots and one cat</title>
-<meta name="description" content="Browser and Android games you can play for free: Pastel Survivors, Neon Orb, Astral Edge, Flutterlight and more.">
-<meta name="theme-color" content="#0b0d14">
+<meta name="description" content="Free browser and Android games: Pastel Survivors, Neon Orb, Astral Edge, Cogfall and Shadow Kunai.">
+<meta name="theme-color" content="#10131c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23f2a03d' d='M2 2l4 3h4l4-3v8a6 5 0 0 1-12 0z'/></svg>">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap">
 <style>
-/* Palette, spacing (4px grid), type and motion follow the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0. */
-:root{--bg:#0b0d14;--ink:#eef0f5;--soft:#a3a9b8;--acc:#f2a03d;--line:rgb(238 240 245/.1);--ease:cubic-bezier(.22,1,.36,1);--side:max(24px,env(safe-area-inset-left))}
+/* Design groundwork: the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#10131c}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#f5f2ea}
+:root{--bg:#10131c;--ink:#f5f2ea;--ease:cubic-bezier(.22,1,.36,1);--side:max(24px,4vw,env(safe-area-inset-left));transition:--bg .7s var(--ease),--ink .35s var(--ease)}
 *{box-sizing:border-box;margin:0}
-html{background:var(--bg);color:var(--ink);font:400 18px/28px "Bricolage Grotesque",system-ui,sans-serif;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-main,footer{position:relative;max-width:1440px;margin:0 auto}
-section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:64px}
-.t{max-width:400px}
-.first .t{max-width:560px}.first .list{max-width:400px}
-h1,h2{font-weight:500;text-wrap:balance}
-h1{font-size:64px;line-height:68px;letter-spacing:-.03em;}
-h2{font-size:48px;line-height:52px;letter-spacing:-.02em}
-p{margin-top:16px;color:var(--soft)}
-.meta{margin-top:16px;font-size:15px;line-height:20px;color:var(--ink)}
+html{background:var(--bg);color:var(--ink);font:500 clamp(18px,1.5vw,28px)/1.48 "Bricolage Grotesque",system-ui,sans-serif;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{overflow-x:clip}
+#swarm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main,footer{position:relative}
 a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:8px}
-.go{display:inline-flex;align-items:center;height:48px;margin-top:24px;padding:0 20px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:500;transition:background-color .15s var(--ease),transform .15s var(--ease)}
-.go:active{transform:scale(.98)}
-.list{list-style:none;padding:0;margin-top:32px}
-.list li{border-top:1px solid var(--line)}
-.list li:last-child{border-bottom:1px solid var(--line)}
-.list a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;transition:color .15s var(--ease)}
-.list span{font-size:15px;line-height:20px;color:var(--soft);text-align:right}
-.apps a{display:block;padding:12px 0}
-.apps span{display:block;text-align:left}
-footer{padding:32px 64px 48px;font-size:15px;color:var(--soft)}
-footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
-@media (hover:hover) and (pointer:fine){.go:hover{background:#d5d9e3}.list a:hover,footer a:hover{color:var(--acc)}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:8px}
+h1,h2{font-weight:700;letter-spacing:-.035em}
+.hero{height:100vh;height:100svh;min-height:600px;padding:clamp(24px,5vh,56px) var(--side) 24px;display:flex;flex-direction:column}
+h1{font-size:clamp(48px,min(7.6vw,17vh),190px);line-height:.92;margin-left:-.04em;width:fit-content;text-wrap:balance}
+.shelf{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:0 16px;list-style:none;padding:0;min-height:0}
+.shelf a{display:flex;height:100%;align-items:flex-end;justify-content:center;text-align:center;font-weight:600;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf b{font-weight:600;padding:4px 12px;border-radius:8px;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.game{height:200vh;height:200svh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:520px;display:grid;grid-template-columns:minmax(0,34fr) minmax(0,62fr);gap:4vw;align-items:center;padding:0 var(--side)}
+h2{font-size:clamp(56px,7.2vw,132px);line-height:.9;margin-left:-.04em}
+.t{width:fit-content;max-width:100%}
+.t>p{margin-top:24px;max-width:26em;text-wrap:pretty}
+.t .meta{margin-top:12px;font-size:.86em;line-height:1.4;font-weight:600}
+.go{display:inline-flex;align-items:center;min-height:56px;margin-top:28px;padding:0 28px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:19px;font-weight:600;transition:transform .15s var(--ease)}
+.go:active{transform:scale(.97)}
+.clip{position:relative;width:100%;aspect-ratio:16/9;max-height:84svh}
+.clip video{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;opacity:0;transition:opacity .25s linear}
+.clip.on video{opacity:1;transition-duration:.6s}
+.clip button{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:10px;background:rgb(10 12 20/.72);color:#fff;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s var(--ease)}
+.clip.on button{opacity:1;visibility:visible}
+.clip svg{display:block;margin:auto;width:18px;height:18px;fill:currentColor}
+.clip .pl,.clip.off .pa{display:none}.clip.off .pl{display:block}
+.tall{width:auto;height:min(84svh,900px);aspect-ratio:9/16;justify-self:center}
+.apps{list-style:none;padding:0;margin-top:28px;max-width:26em}
+.apps li+li{margin-top:4px}
+.apps a{display:block;padding:12px 16px;margin-left:-16px;border-radius:12px;transition:background-color .15s var(--ease)}
+.apps b{display:block;font-size:24px;line-height:30px;font-weight:700}
+.apps span{font-size:17px;line-height:24px}
+footer{padding:72px var(--side) calc(48px + env(safe-area-inset-bottom))}
+footer p{font-size:clamp(32px,4.4vw,72px);line-height:1;font-weight:700;letter-spacing:-.03em;max-width:15em}
+footer a{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+@media (hover:hover) and (pointer:fine){.shelf a:hover b{background:var(--ink);color:var(--bg)}.go:hover{transform:translateY(-2px)}.apps a:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}}
 @media (max-width:800px){
-  section{justify-content:flex-end;padding:48px var(--side) calc(48px + env(safe-area-inset-bottom))}
-  footer{padding:16px var(--side) calc(32px + env(safe-area-inset-bottom))}
-  .first{padding-top:240px}
-  .t,.first .t,.first .list{max-width:none}
-  h1{font-size:40px;line-height:44px;letter-spacing:-.02em}
-  h2{font-size:36px;line-height:40px}
-  .list{margin-top:20px}
+  html{font-size:18px;line-height:26px}
+  h1{font-size:clamp(44px,min(14.4vw,9.4vh),96px)}
+  .hero{padding-top:max(24px,env(safe-area-inset-top))}
+  .shelf{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:8px 4px;margin:0 -12px}
+  .shelf li{grid-column:span 2}.shelf li:nth-child(4){grid-column:2/span 2}
+  .shelf a{font-size:15px;line-height:20px}.shelf b{padding:4px}
+  .stage{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto;gap:20px;padding:16px var(--side) calc(28px + env(safe-area-inset-bottom))}
+  .clip{order:-1;width:calc(100% + 2*var(--side));margin:0 calc(-1*var(--side));aspect-ratio:4/3;max-height:100%}
+  .clip video{border-radius:0}
+  .tall{width:auto;margin:0;height:100%;aspect-ratio:3/4}.tall video{border-radius:16px}
+  h2{font-size:clamp(44px,14vw,80px)}
+  .t>p{margin-top:12px}.t .meta{margin-top:8px;font-size:16px}.go{margin-top:16px;min-height:52px}
+  .apps{margin-top:12px}.apps a{padding:6px 16px}.apps b{font-size:20px;line-height:26px}.apps span{font-size:15px;line-height:20px;display:block}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (max-width:800px) and (max-height:640px){h2{font-size:40px}html{font-size:16px;line-height:23px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,:root{transition:none!important}}
+.plain .clip video{opacity:1}.plain .clip button{opacity:1;visibility:visible}
 </style>
 </head>
 <body>
-<canvas id="c" aria-hidden="true"></canvas>
+<canvas id="swarm" aria-hidden="true"></canvas>
 <main>
-<section class="first" data-shape="shelf"><div class="t">
-  <h1>Small games about cupcakes, robots and one cat</h1>
-  <ul class="list">
-    <li><a href="#pastel" data-peek="cupcake">Pastel Survivors <span>1 to 4 players</span></a></li>
-    <li><a href="#neon" data-peek="orbs">Neon Orb <span>1 or 2 players</span></a></li>
-    <li><a href="#astral" data-peek="sword">Astral Edge <span>1 player</span></a></li>
-    <li><a href="#flutter" data-peek="knot">Flutterlight <span>1 player</span></a></li>
-    <li><a href="#cogfall" data-peek="robot">Cogfall <span>In the workshop</span></a></li>
-    <li><a href="#android" data-peek="cat">Android apps <span>3 to install</span></a></li>
+<section class="hero" data-bg="#10131c" data-ink="#f5f2ea">
+  <h1 data-clear>Small games about cupcakes, robots and one cat</h1>
+  <ul class="shelf">
+    <li><a href="#pastel"><b data-clear>Pastel Survivors</b></a></li>
+    <li><a href="#neon"><b data-clear>Neon Orb</b></a></li>
+    <li><a href="#astral"><b data-clear>Astral Edge</b></a></li>
+    <li><a href="#cogfall"><b data-clear>Cogfall</b></a></li>
+    <li><a href="#android"><b data-clear>On Android</b></a></li>
   </ul>
-</div></section>
-<section id="pastel" data-shape="cupcake"><div class="t">
-  <h2>Pastel Survivors</h2>
-  <p>Five heroes hold off a horde of jellybeans, golems and dessert royalty. King Mochi turns up at the ten-minute mark.</p>
+</section>
+<section class="game" id="pastel" data-shape="cupcake" data-clip="pastel" data-bg="#cbe6d2" data-ink="#2f2548"><div class="stage">
+  <div class="t" data-clear><h2>Pastel Survivors</h2>
+  <p>Five heroes hold off a horde of jellybeans, golems and dessert royalty. King Mochi is the one with the crown.</p>
   <p class="meta">Alone, or online with up to 3 friends</p>
-  <a class="go" href="https://pastelsurvivors.duckdns.org">Play Pastel Survivors</a>
+  <a class="go" href="https://pastelsurvivors.duckdns.org">Play Pastel Survivors</a></div>
 </div></section>
-<section id="neon" data-shape="orbs"><div class="t">
-  <h2>Neon Orb</h2>
-  <p>Two orbs ram each other around an arena, and the faster one wins the hit. Eight rivals wait on the solo ladder, each with their own way of fighting.</p>
+<section class="game" id="neon" data-shape="orbs" data-clip="neon" data-bg="#04171f" data-ink="#e6fbff"><div class="stage">
+  <div class="t" data-clear><h2>Neon Orb</h2>
+  <p>Two orbs ram each other around an arena, and the faster one wins the hit. Eight rivals wait on the solo ladder.</p>
   <p class="meta">Against a bot, or two on one screen</p>
-  <a class="go" href="https://demchuckoleg-svg.github.io/neon-orb/">Play Neon Orb</a>
+  <a class="go" href="https://demchuckoleg-svg.github.io/neon-orb/">Play Neon Orb</a></div>
 </div></section>
-<section id="astral" data-shape="sword"><div class="t">
-  <h2>Astral Edge</h2>
+<section class="game" id="astral" data-shape="sword" data-clip="astral" data-bg="#0b1440" data-ink="#fff6d8"><div class="stage">
+  <div class="t" data-clear><h2>Astral Edge</h2>
   <p>One swordsman against Aurelius, the Eclipse Sentinel. Three sword arts, and the last one stops the fight for its own cutscene.</p>
   <p class="meta">Works with touch or a keyboard</p>
-  <a class="go" href="https://demchuckoleg-svg.github.io/astral-edge/">Play Astral Edge</a>
+  <a class="go" href="https://demchuckoleg-svg.github.io/astral-edge/">Play Astral Edge</a></div>
 </div></section>
-<section id="flutter" data-shape="knot"><div class="t">
-  <h2>Flutterlight</h2>
-  <p>An idle game where 15,000 particles make light. Spend it on more particles, then fold the swarm into a star, a heart, a Klein bottle.</p>
-  <p class="meta">Saves by itself, so leave it and come back</p>
-  <a class="go" href="https://demchuckoleg-svg.github.io/funny-particle-shit/">Play Flutterlight</a>
-</div></section>
-<section id="cogfall" data-shape="robot"><div class="t">
-  <h2>Cogfall</h2>
+<section class="game" id="cogfall" data-shape="robot" data-clip="cogfall" data-bg="#f4b63f" data-ink="#2b1606"><div class="stage">
+  <div class="t" data-clear><h2>Cogfall</h2>
   <p>Bolt new parts onto a robot between waves of enemies, then turn it on your friends. Every upgrade shows on the robot.</p>
-  <p class="meta">For up to 8 players, still being built</p>
+  <p class="meta">For up to 8 players, still being built</p></div>
 </div></section>
-<section id="android" data-shape="cat"><div class="t">
-  <h2>Android apps</h2>
-  <ul class="list apps">
-    <li><a href="https://github.com/demchuckoleg-svg/kot">Kotokompas <span>Turn your phone until you find the hidden cat</span></a></li>
-    <li><a href="https://github.com/demchuckoleg-svg/shadow-kunai-survivor">Shadow Kunai <span>A ninja, a night dojo and 20 skills</span></a></li>
-    <li><a href="https://github.com/demchuckoleg-svg/moneydelta">MoneyDelta <span>Tracks spending from bank texts, with no internet access</span></a></li>
-  </ul>
+<section class="game" id="android" data-shape="cat" data-clip="kunai" data-tall data-bg="#b9e2ef" data-ink="#0f2c38"><div class="stage">
+  <div class="t" data-clear><h2>On Android</h2>
+  <ul class="apps">
+    <li><a href="https://github.com/demchuckoleg-svg/shadow-kunai-survivor"><b>Shadow Kunai</b><span>A ninja, a night dojo and 20 skills</span></a></li>
+    <li><a href="https://github.com/demchuckoleg-svg/kot"><b>Kotokompas</b><span>Turn your phone until you find the hidden cat</span></a></li>
+    <li><a href="https://github.com/demchuckoleg-svg/moneydelta"><b>MoneyDelta</b><span>Not a game. Tracks spending from bank texts, offline</span></a></li>
+  </ul></div>
 </div></section>
 </main>
-<footer><a href="https://github.com/demchuckoleg-svg">See the code on GitHub</a></footer>
-<script>
-(() => {
-const cv = document.getElementById('c'), gl = cv.getContext('webgl', { alpha: false, antialias: false })
-if (!gl) return
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-const N = innerWidth < 800 ? 5000 : 8000, T = Math.PI * 2, R = Math.random
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
-
-// 3D shapes answer [x, y, z, colour] in a unit ball, y up.
-const solid = f => ({ flat: false, ...build(i => { const [x, y, z, c] = f(i); return [x, y, z, ...hex(c)] }) })
-function build(f) {
-  const p = new Float32Array(N * 3), c = new Float32Array(N * 3)
-  for (let i = 0; i < N; i++) { const q = f(i); p.set(q.slice(0, 3), i * 3); c.set(q.slice(3), i * 3) }
-  return { p, c }
-}
-// Drawn shapes: paint on a 200x200 canvas, then scatter particles over the paint.
-function drawn(paint) {
-  const k = document.createElement('canvas'); k.width = k.height = 200
-  const g = k.getContext('2d', { willReadFrequently: true })
-  g.lineCap = g.lineJoin = 'round'
-  const fill = (c, d) => { g.fillStyle = c; g.fill(new Path2D(d)) }
-  const line = (c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(d)) }
-  const dot = (c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, T); g.fill() }
-  paint(fill, line, dot)
-  const d = g.getImageData(0, 0, 200, 200).data, on = []
-  for (let i = 0; i < 40000; i++) if (d[i * 4 + 3] > 128) on.push(i)
-  return { flat: true, ...build(() => {
-    const i = on[R() * on.length | 0]
-    return [(i % 200 + R() - 100) / 95, (100 - (i / 200 | 0) - R()) / 95, (R() - .5) * .22, d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255]
-  }) }
-}
-const S = {
-  orbs: solid(i => {
-    const y = 1 - 2 * R(), r = Math.sqrt(1 - y * y), a = R() * T, side = i % 2 ? 1 : -1
-    return [r * Math.cos(a) * .46 + side * .56, y * .46 + side * .2, r * Math.sin(a) * .46, side > 0 ? '#3fc6e8' : '#f0588c']
-  }),
-  knot: solid(i => {
-    const t = T * i / N, r = (2 + Math.cos(3 * t)) / 3.1, j = () => (R() - .5) * .18
-    return [r * Math.cos(2 * t) + j(), r * Math.sin(2 * t) + j(), Math.sin(3 * t) / 2.4 + j(), ['#ee5d5d', '#f2a03d', '#f0d050', '#5cc98a', '#3fc6e8', '#5f86f0', '#b07be0'][t / T * 7 | 0]]
-  }),
-  cupcake: drawn((fill, line, dot) => {
-    fill('#ffb37a', 'M48 112H152L136 184Q100 192 64 184Z')
-    line('#d97f4e', 3, 'M72 118L80 182M91 118L94 184M109 118L106 184M128 118L120 182')
-    line('#ffe3ee', 34, 'M52 104H148'); line('#ff9ec4', 32, 'M66 80H134'); line('#ffe3ee', 28, 'M82 57H118')
-    dot('#ff4468', 100, 32, 14); line('#7be08a', 4, 'M102 20Q108 8 120 9')
-    ;[[60, 101, '#5fd4ff'], [84, 107, '#ffd84d'], [118, 101, '#b07bff'], [142, 106, '#5fe0a0'], [82, 80, '#ffd84d'], [118, 78, '#5fd4ff']].forEach(([x, y, c]) => dot(c, x, y, 4.5))
-  }),
-  sword: drawn((fill, line, dot) => {
-    fill('#cfd8ff', 'M168 18L176 44L84 130L70 116Z'); fill('#7f9fd0', 'M168 18L176 44L84 130L77 123Z')
-    line('#ffd166', 11, 'M56 100L100 144'); line('#b4553f', 11, 'M72 128L38 162'); dot('#ffd166', 31, 169, 10)
-  }),
-  robot: drawn((fill, line, dot) => {
-    line('#9aa7c7', 5, 'M100 40V20'); dot('#ff5d5d', 100, 16, 8)
-    fill('#ffb454', 'M66 40H134Q142 40 142 48V80Q142 88 134 88H66Q58 88 58 80V48Q58 40 66 40Z')
-    dot('#122', 82, 64, 13); dot('#122', 118, 64, 13); dot('#4fe3ff', 82, 64, 8); dot('#4fe3ff', 118, 64, 8)
-    fill('#c9793a', 'M60 96H140L132 150H68Z'); dot('#ffe08a', 100, 122, 13)
-    line('#9aa7c7', 13, 'M52 104L28 128L34 154M148 104L172 128L166 154'); line('#ffb454', 16, 'M82 160V180M118 160V180')
-  }),
-  cat: drawn((fill, line, dot) => {
-    fill('#ffa552', 'M44 22L78 50Q100 43 122 50L156 22L164 96Q164 158 100 160Q36 158 36 96Z')
-    fill('#ff7fa0', 'M53 42L69 57L54 70ZM147 42L131 57L146 70Z'); line('#d9772b', 6, 'M100 50V70M86 52V64M114 52V64')
-    dot('#6dffb0', 73, 97, 15); dot('#6dffb0', 127, 97, 15); fill('#101018', 'M73 83Q79 97 73 111Q67 97 73 83ZM127 83Q133 97 127 111Q121 97 127 83Z')
-    fill('#ff7fa0', 'M92 116H108L100 125Z'); line('#fff2e2', 3, 'M100 126Q92 138 82 132M100 126Q108 138 118 132M60 122L22 114M60 130L22 134M140 122L178 114M140 130L178 134')
-  }),
-}
-
-// The opening: every game's object on one shelf.
-{
-  const put = [['cupcake', -.62, .56], ['robot', .06, .5], ['sword', .72, .6], ['cat', -.36, -.52], ['orbs', .5, -.5]]
-  const p = new Float32Array(N * 3), c = new Float32Array(N * 3)
-  for (let i = 0; i < N; i++) {
-    const [n, x, y] = put[i % 5], j = i * 3
-    p[j] = S[n].p[j] * .4 + x; p[j + 1] = S[n].p[j + 1] * .4 + y; p[j + 2] = S[n].p[j + 2] * .4
-    c.set(S[n].c.subarray(j, j + 3), j)
-  }
-  S.shelf = { p, c, flat: true }
-}
-const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }
-const pr = gl.createProgram()
-gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec4 p;attribute vec3 c;varying vec3 v;void main(){gl_Position=vec4(p.xy,0.,1.);gl_PointSize=p.z;v=c*p.w;}'))
-gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(v,smoothstep(1.,.65,d));}'))
-gl.linkProgram(pr); gl.useProgram(pr)
-const P = new Float32Array(N * 4), C = S.shelf.c.slice(), X = new Float32Array(N * 3), V = new Float32Array(N * 2), O = new Float32Array(N * 2), K = Float32Array.from({ length: N }, () => .035 + R() * .06), Z = Float32Array.from({ length: N }, () => .6 + R() * .9)
-for (let i = 0; i < N * 3; i++) X[i] = (R() - .5) * 5
-const buf = (name, n) => { const b = gl.createBuffer(), l = gl.getAttribLocation(pr, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return b }
-const bp = buf('p', 4), bc = buf('c', 3)
-gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(11 / 255, 13 / 255, 20 / 255, 1)
-
-let W, H, D, shape = S.shelf, here = 'shelf', yaw = 0, top = 0, busy = 0, running = false, mx = -9999, my = -9999, last = 0
-const size = () => { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = cv.clientHeight; top = document.querySelector('.first .t').offsetTop; cv.width = W * D; cv.height = H * D; gl.viewport(0, 0, cv.width, cv.height) }
-addEventListener('resize', () => { size(); wake() }); size()
-document.fonts && document.fonts.ready.then(() => { size(); wake() })
-const secs = [...document.querySelectorAll('section')]
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { here = e.target.dataset.shape; go(here) } }), { rootMargin: '-50% 0px -50% 0px' })
-secs.forEach(s => io.observe(s))
-function go(n) { if (shape !== S[n]) { shape = S[n]; wake() } }
-// Draws only while something moves, then rests: no idle battery use.
-function wake() { busy = performance.now() + 2600; if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
-document.querySelectorAll('[data-peek]').forEach(a => {
-  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') go(a.dataset.peek) })
-  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) go(a.dataset.peek) })
-  a.addEventListener('pointerleave', () => go(here)); a.addEventListener('blur', () => go(here))
-})
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; wake() } })
-document.addEventListener('pointerleave', () => { mx = my = -9999; wake() })
-// A click or tap blows a hole in the swarm; it heals by itself.
-addEventListener('click', e => {
-  if (calm || e.target.closest('a')) return
-  wake()
-  for (let i = 0; i < N; i++) {
-    const dx = (P[i * 4] + 1) / 2 * W - e.clientX, dy = (1 - P[i * 4 + 1]) / 2 * H - e.clientY, d = Math.hypot(dx, dy) + 1, f = 26 * Math.exp(-d / 130)
-    V[i * 2] += dx / d * f; V[i * 2 + 1] += dy / d * f
-  }
-})
-// Psst: type "cat".
-let typed = ''
-addEventListener('keydown', e => { typed = (typed + e.key).slice(-3).toLowerCase(); if (typed === 'cat') go('cat') })
-
-function frame(t) {
-  const dt = Math.min((t - last) / 16.7, 3); last = t
-  // Objects turn a little to face the pointer, and otherwise hold still.
-  const face = calm || mx < 0 ? 0 : (mx / W - .5) * .7
-  yaw += (face - yaw) * (1 - Math.pow(.92, dt))
-  const a = yaw, ca = Math.cos(a), sa = Math.sin(a), tilt = shape.flat ? 0 : .3, ct = Math.cos(tilt), st = Math.sin(tilt)
-  const wide = W > 800, shelf = here === 'shelf', cx = wide ? W / 2 + Math.min(W, 1440) * .21 : W * .5, cy = H * (wide ? .5 : 1) * (wide ? 1 : shelf ? 0 : .29) + (!wide && shelf ? top / 2 : 0), r = wide ? Math.min(W * .22, H * .38) : Math.min(W * .38, shelf ? top * .4 : H * .22), damp = Math.pow(.88, dt)
-  for (let i = 0; i < N; i++) {
-    const j = i * 3, q = i * 4, o = i * 2, k = calm ? 1 : 1 - Math.pow(1 - K[i], dt)
-    for (let n = 0; n < 3; n++) { X[j + n] += (shape.p[j + n] - X[j + n]) * k; C[j + n] += (shape.c[j + n] - C[j + n]) * k }
-    const x = X[j] * ca + X[j + 2] * sa, z0 = X[j + 2] * ca - X[j] * sa, y = X[j + 1] * ct - z0 * st, z = X[j + 1] * st + z0 * ct, near = 1 / (1.0 - Math.max(-2, Math.min(.8, z)) * .25)
-    let sx = cx + x * r * near + O[o], sy = cy - y * r * near + O[o + 1]
-    const dx = sx - mx, dy = sy - my, d2 = dx * dx + dy * dy
-    if (d2 < 14000 && !calm) { const d = Math.sqrt(d2) + 1, f = 1.5 * Math.exp(-d2 / 5000) * dt; V[o] += dx / d * f; V[o + 1] += dy / d * f }
-    V[o] = (V[o] - O[o] * .012 * dt) * damp; V[o + 1] = (V[o + 1] - O[o + 1] * .012 * dt) * damp
-    O[o] += V[o] * dt; O[o + 1] += V[o + 1] * dt
-    P[q] = sx / W * 2 - 1; P[q + 1] = 1 - sy / H * 2; P[q + 2] = Z[i] * (wide ? 3.6 : 2.6) * near * D; P[q + 3] = .82 + .18 * Math.max(-1, Math.min(1, z))
-  }
-  gl.clear(gl.COLOR_BUFFER_BIT)
-  gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW)
-  gl.bindBuffer(gl.ARRAY_BUFFER, bc); gl.bufferData(gl.ARRAY_BUFFER, C, gl.DYNAMIC_DRAW)
-  gl.drawArrays(gl.POINTS, 0, N)
-  if (t < busy) requestAnimationFrame(frame)
-  else running = false
-}
-wake()
-})()
-</script>
+<footer data-bg="#10131c" data-ink="#f5f2ea" data-shape="cat"><div data-clear style="width:fit-content"><p>That's the shelf for now</p><a href="https://github.com/demchuckoleg-svg">See the code on GitHub</a></div></footer>
+<script src="swarm.js"></script>
 </body>
 </html>

@@ -1,7 +1,13 @@
 # demchuckoleg-svg.github.io
 
-Personal landing page: every game drawn in dots. Live at https://demchuckoleg-svg.github.io
+Personal landing page. One swarm of particles builds an object for each game, then lands as the pixels of real gameplay. Live at https://demchuckoleg-svg.github.io
 
-It's one file, `index.html`, with no build step. Pushing to `main` updates the site.
+No build step and no dependencies. Pushing to `main` updates the site.
 
-Design follows the [unslop](https://heydamir.design/unslop) skill by Damir Sokolovsky, CC BY 4.0.
+- `index.html`: the page, its text and styles
+- `swarm.js`: the particles (WebGL2, simulated on the graphics chip) and the clips
+- `media/`: one `.mp4` and one `.webp` poster per game. Replace a file, keep its name, and the page picks it up
+
+To add a game, copy a `<section class="game">`, draw its object in `draw` inside `swarm.js`, and add its clip.
+
+Design groundwork: the [unslop](https://heydamir.design/unslop) skill by Damir Sokolovsky, CC BY 4.0.
