@@ -231,13 +231,15 @@ function start() {
   // ---------- scenes ----------
   const rectOf = e => { const r = e.getBoundingClientRect(); return [wx(r.left + r.width / 2), wy(r.top + r.height / 2), r.width / H, r.height / H] }
   const scene = (key, shape, g) => ({ key, shape, g, film: !!g && key.startsWith('film') })
+  // Never leave dots many screens away, or they take ages to fly back.
+  const reach = y => Math.max(-2, Math.min(2, y))
   const TILT = .3 // the robot is seen a little from above, like in the game
   const locate = s => {
     const c = Array(20).fill(0)
     if (s.shape === 'shelf') names.forEach((a, i) => {
       const r = a.getBoundingClientRect(), b = a.firstElementChild.getBoundingClientRect(), h = b.top - r.top
       const k = Math.min(r.width * (W > 800 ? .61 : .66), h * .5) / H * 2 * (W > 800 ? 1 : .94)
-      c.splice(i * 4, 4, wx(r.left + r.width / 2), wy(b.top - 8) + k * (i === 3 ? 1.2 : 1.02), k, i === 3 ? TILT : 0)
+      c.splice(i * 4, 4, wx(r.left + r.width / 2), reach(wy(b.top - 8) + k * (i === 3 ? 1.2 : 1.02)), k, i === 3 ? TILT : 0)
     })
     else if (s.g) { const r = rectOf(s.g.box), k = Math.min(r[2] * .98, r[3] * 1.32, .84); c.splice(0, 4, r[0], Math.max(-.4, Math.min(.5, r[1] + (W > 800 ? .06 : 0))), k, s.shape === 'robot' ? TILT : 0) }
     else { const k = Math.min(asp * .42, .62); c.splice(0, 4, W > 800 ? asp * .45 : 0, W > 800 ? .1 : .35, k, 0) }
@@ -251,7 +253,8 @@ function start() {
     if (!g) return part && part.dataset.shape ? scene('end', part.dataset.shape) : scene('shelf', 'shelf')
     const r = g.el.getBoundingClientRect(), p = -r.top / Math.max(1, r.height - innerHeight)
     // Only scrolling turns the object into the clip, and scrolling back brings the object back.
-    g.latched = p > (g.latched ? .1 : .2)
+    // Sections are 3 screens tall, so .4 is 0.8 of a screen of scrolling.
+    g.latched = p > (g.latched ? .3 : .4)
     return g.latched ? scene('film ' + g.clip, g.shape, g) : scene(g.shape, g.shape, g)
   }
 
@@ -281,7 +284,9 @@ function start() {
     pose.forEach((q, i) => { q.v -= 9 * dt; q.hop = Math.max(0, q.hop + q.v * dt); if (!q.hop) q.v = q.hot && !calm ? 1.5 : 0; q.yaw += (q.spin - q.yaw) * (1 - Math.pow(.015, dt)); poses.push(q.yaw + Math.sin(clock * .9 + i * 1.7) * .34 + lean, Math.sin(clock * 1.1 + i * 2.1) * .05, q.hop + Math.sin(clock * 1.5 + i * 1.3) * .025) })
     const blow = scrollY - lastY; lastY = scrollY; wind += (Math.max(-60, Math.min(60, blow)) * .16 - wind) * .2
     mouse.on += (mouse.to - mouse.on) * .15; mouse.vx *= .86; mouse.vy *= .86
-    const rA = A.film ? rectOf(A.g.box) : [0, 0, 1, 1], rB = B.film ? rectOf(B.g.box) : [0, 0, 1, 1], cA = locate(A), cB = locate(B)
+    const near = s => { if (!s.film) return [0, 0, 1, 1]; const r = rectOf(s.g.box); r[1] = reach(r[1]); return r }
+    if (snap) A = B // opened partway down the page: start here, not up at the shelf
+    const rA = near(A), rB = near(B), cA = locate(A), cB = locate(B)
     const clear = []
     for (const e of $('[data-clear]')) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && clear.length < 28) { const q = rectOf(e); clear.push(q[0], q[1], q[2] + .012, q[3] + .012) } }
     while (clear.length < 28) clear.push(0)
